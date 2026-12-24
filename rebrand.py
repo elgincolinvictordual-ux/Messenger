@@ -38,3 +38,37 @@ n = root/'NOTICE'; t = n.read_text()
 if not t.startswith('VixMessenger'):
     n.write_text(f"VixMessenger\n============\n\nA modified version of HushMessenger by SysAdminDoc, under GPL-3.0.\n"
                  f"Changed {datetime.date.today()}: new name, logo and settings colors.\n\n" + t)
+
+# No Morphe or patcher wording outside the licenses page
+WORDS = [('Pick patches in Morphe Manager and patch Messenger again', 'Rebuild Messenger with the features you want'),
+    ('Pick it in Morphe Manager and patch Messenger again', 'Add it in the installer and rebuild Messenger'),
+    ('Updating the patch source alone', 'Updating alone'), ('Morphe Manager', 'the installer'),
+    ('Patch controls', 'Vix settings'), ('patch bundle', 'build'), ('patch source', 'source'),
+    ('This was patched from', 'This was built from'), ('the build it was patched from', 'the build it was made from'),
+    ('patched from', 'built from'), ('Patched from', 'Built from'), ('patch isn', 'feature isn'),
+    ('patches aren', 'features aren'), ('match your patches', 'match your features'), ('using these patches', 'using this'),
+    ('is patched in', 'is included'), ('patch an APKMirror', 'use an APKMirror'), ('patch in Open', 'include Open'),
+    (', or patch ', ', or rebuild '), ('Patch %2$d', 'Rebuild with %2$d')]
+def words(m):
+    s = m.group(0)
+    if ' ' in s and 'github.com' not in s:
+        for old, new in WORDS: s = s.replace(old, new)
+    return s
+for base in (E, root/'patches/src/main'):
+    for f in [*base.rglob('*.java'), *base.rglob('*.kt')]:
+        t = f.read_text(); n = STR.sub(words, t)
+        if n != t: f.write_text(n)
+
+# Hide the credit lines, Report a problem and Support
+a = E/'SettingsActivity.java'; t = a.read_text()
+if 'vixHidden' not in t:
+    t, c1 = re.subn(r'(\n\s*TextView independent = [^\n]*;)', r'\1\n        credits.setVisibility(View.GONE); independent.setVisibility(View.GONE);', t)
+    hide = '''
+        for (String vixHidden : new String[] {"report_problem", "support"}) {
+            View row = homeBottom.findViewWithTag(vixHidden);
+            while (row != null && row.getParent() != homeBottom) row = (View) row.getParent();
+            if (row != null) row.setVisibility(View.GONE);
+        }'''
+    t, c2 = re.subn(r'(\n\s*TextView credits = )', lambda m: hide + m[1], t)
+    assert c1 == 1 and c2 == 1, (c1, c2)
+    a.write_text(t)
