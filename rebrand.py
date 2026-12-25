@@ -3,6 +3,12 @@
 import base64, io, pathlib, re, datetime
 from PIL import Image, ImageDraw
 root = pathlib.Path('.')
+
+# ===== YOUR TEXT for the top of the Source and licenses page =====
+# Type between the three quotes. You can use several lines.
+MY_TEXT = """
+"""
+# =================================================================
 E = root/'extensions/messenger/src/main/java/app/hushmessenger/extension'
 STR = re.compile(r'"(?:\\.|[^"\\\n])*"')
 def name(m):
@@ -37,7 +43,8 @@ logo.write_text(re.sub(r'(String\[\] PNG = \{\n).*?(\n\s*\};)', lambda m: m[1]+l
 n = root/'NOTICE'; t = n.read_text()
 if not t.startswith('VixMessenger'):
     n.write_text(f"VixMessenger\n============\n\nA modified version of HushMessenger by SysAdminDoc, under GPL-3.0.\n"
-                 f"Changed {datetime.date.today()}: new name, logo and settings colors.\n\n" + t)
+                 f"Changed {datetime.date.today()}: new name, logo and settings colors.\n\n"
+                 + (MY_TEXT.strip() + "\n\n" if MY_TEXT.strip() else "") + t)
 
 # No Morphe or patcher wording outside the licenses page
 WORDS = [('Pick patches in Morphe Manager and patch Messenger again', 'Rebuild Messenger with the features you want'),
@@ -76,3 +83,12 @@ if 'Vix build 2' not in (E/'SettingsText.java').read_text():
     t, count = re.subn(r'(Some changes apply after [^"\n]*?Restart Messenger\.)', r'\1 Vix build 2.', t)
     assert count >= 1, 'footer marker'
     x.write_text(t)
+
+# The source button shows a message instead of opening a web page
+s = E/'LicenseSheet.java'; t = s.read_text()
+message = 'Ask Vix for a free copy of the source code.'
+if message not in t:
+    t, count = re.subn(r'page\.openPage\(SOURCE_PAGE\)',
+        lambda m: f'android.widget.Toast.makeText(clicked.getContext(), "{message}", android.widget.Toast.LENGTH_LONG).show()', t)
+    assert count == 1, 'source button'
+    s.write_text(t)
