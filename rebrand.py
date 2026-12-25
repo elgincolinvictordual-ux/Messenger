@@ -59,16 +59,20 @@ for base in (E, root/'patches/src/main'):
         t = f.read_text(); n = STR.sub(words, t)
         if n != t: f.write_text(n)
 
-# Hide the credit lines, Report a problem and Support
+# Delete the credit lines, Report a problem and Support from the main settings page
 a = E/'SettingsActivity.java'; t = a.read_text()
-if 'vixHidden' not in t:
-    t, c1 = re.subn(r'(\n\s*TextView independent = [^\n]*;)', r'\1\n        credits.setVisibility(View.GONE); independent.setVisibility(View.GONE);', t)
-    hide = '''
-        for (String vixHidden : new String[] {"report_problem", "support"}) {
-            View row = homeBottom.findViewWithTag(vixHidden);
-            while (row != null && row.getParent() != homeBottom) row = (View) row.getParent();
-            if (row != null) row.setVisibility(View.GONE);
-        }'''
-    t, c2 = re.subn(r'(\n\s*TextView credits = )', lambda m: hide + m[1], t)
-    assert c1 == 1 and c2 == 1, (c1, c2)
+if 'Vix build 2' not in (E/'SettingsText.java').read_text():
+    for pattern in (
+        r'\n[ \t]*homeCard\(rightToLeft, 22\)\.addView\((?:findable\()?(?:explained\()?CategoryRows\.row\(ui, "report_problem".*?LayoutParams\(-1, -2\)\);',
+        r'\n[ \t]*homeCard\(rightToLeft, 22\)\.addView\((?:findable\()?CategoryRows\.row\(ui, "support".*?LayoutParams\(-1, -2\)\);',
+        r'\n[ \t]*TextView credits = .*?ui\.add\(homeBottom, independent, 12\);'):
+        t, count = re.subn(pattern, '', t, flags=re.S)
+        assert count == 1, pattern
+    # Report a problem was the first card, so the view card now goes back to the top
+    t, count = re.subn(r'(indexOfChild\(drawerSearchLink\) \+ 1 : )1;', r'\g<1>0;', t)
+    assert count == 1, 'view card position'
     a.write_text(t)
+    x = E/'SettingsText.java'; t = x.read_text()
+    t, count = re.subn(r'(Some changes apply after [^"\n]*?Restart Messenger\.)', r'\1 Vix build 2.', t)
+    assert count >= 1, 'footer marker'
+    x.write_text(t)
