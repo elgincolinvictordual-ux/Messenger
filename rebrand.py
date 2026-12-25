@@ -42,7 +42,7 @@ logo.write_text(re.sub(r'(String\[\] PNG = \{\n).*?(\n\s*\};)', lambda m: m[1]+l
 # About page: say it is a modified version, keep every original notice below
 n = root/'NOTICE'; t = n.read_text()
 if not t.startswith('VixMessenger'):
-    n.write_text(f"VixMessenger\n============\n\nA modified version of HushMessenger by SysAdminDoc, under GPL-3.0.\n"
+    n.write_text(f"VixMessenger\n============\n\nA modified version of Messenger, under GPL-3.0.\n"
                  f"Changed {datetime.date.today()}: new name, logo and settings colors.\n\n"
                  + (MY_TEXT.strip() + "\n\n" if MY_TEXT.strip() else "") + t)
 
@@ -68,7 +68,7 @@ for base in (E, root/'patches/src/main'):
 
 # Delete the credit lines, Report a problem and Support from the main settings page
 a = E/'SettingsActivity.java'; t = a.read_text()
-if 'Vix build 2' not in (E/'SettingsText.java').read_text():
+if 'Vix build 5' not in (E/'SettingsText.java').read_text():
     for pattern in (
         r'\n[ \t]*homeCard\(rightToLeft, 22\)\.addView\((?:findable\()?(?:explained\()?CategoryRows\.row\(ui, "report_problem".*?LayoutParams\(-1, -2\)\);',
         r'\n[ \t]*homeCard\(rightToLeft, 22\)\.addView\((?:findable\()?CategoryRows\.row\(ui, "support".*?LayoutParams\(-1, -2\)\);',
